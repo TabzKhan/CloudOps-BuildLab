@@ -1,0 +1,5 @@
+Additional cron evidence captured on Dec 2, 2026:
+21: cron execution history in /var/log/cron.
+22: health-check.log output ending with HEALTH CHECK COMPLETE.
+23: temporary every-minute cron test timestamps.
+24: final crontab showing only the permanent five-minute health-check job.

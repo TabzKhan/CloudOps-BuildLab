@@ -1,0 +1,274 @@
+# CloudOps BuildLab — Daily Troubleshooting Log
+
+This file records the issues investigated during the lab, the commands used, the evidence found, and the final outcome. Keep entries factual: if the root cause is not proven, write **Root cause not confirmed** rather than guessing.
+
+---
+
+## How to use this log
+
+For every lab day:
+
+1. Add a new dated section under **Daily Entries**.
+2. Record the symptom in your own words.
+3. Add the commands you actually ran and what each command helped you check.
+4. Record the evidence and the fix or final outcome.
+5. If the issue is still unresolved, write the next diagnostic step.
+
+Do not include passwords, private keys, tokens, or other secrets.
+
+---
+
+# Daily Entries
+
+## Day 1 — CentOS Stream 10 installation and server validation
+
+**Date:** 2026-11-30  
+**Area:** VM setup / Linux server basics
+
+### Troubleshooting performed
+- Validated the VM's hostname, network configuration, default route, and connectivity.
+- Checked system memory and filesystem capacity.
+- Confirmed the `cloudadmin` account and its sudo privileges.
+
+### Commands used
+- `hostname` — checked the configured hostname.
+- `ip a` — inspected network interfaces and IP addresses.
+- `ip route` — checked the routing table and default gateway.
+- `ping` — tested network reachability.
+- `free -h` — checked memory usage in human-readable units.
+- `df -h` — checked filesystem space in human-readable units.
+- `id` and `sudo -l` — checked account identity, groups, and sudo permissions.
+
+### Outcome
+CentOS Stream 10 was installed as `linux-server-01`. Network connectivity and the `cloudadmin` sudo account were validated.
+
+**Root cause / lesson:** No specific fault was recorded for this day; these were baseline validation checks.
+
+---
+
+## Day 2 — Services, processes, SSH, and logs
+
+**Date:** 2026-11-30  
+**Area:** systemd / processes / SSH / firewall
+
+### Troubleshooting performed
+- Checked the SSH daemon's service state and listening port.
+- Inspected running processes and system resource usage.
+- Practised safely stopping a test process.
+- Reviewed SSH and system logs.
+- Verified that SSH was allowed through the firewall.
+- Tested an SSH login from the Windows host.
+
+### Commands used
+- `systemctl status sshd` — checked the SSH service state.
+- `ps -ef` and `ps aux` — inspected processes.
+- `ss -tulnp` — inspected listening sockets and associated processes.
+- `top` and `free -h` — inspected process and memory usage.
+- `kill -15` — requested graceful termination of a test process.
+- `journalctl -u sshd` — reviewed SSH service logs.
+- `journalctl -p err -b` — checked error-priority journal entries from the current boot.
+- `firewall-cmd` — inspected firewall configuration.
+- `ssh cloudadmin@192.168.38.128` — tested remote login from Windows.
+
+### Outcome
+SSH was active, listening on port 22, and permitted by the firewall. Remote login from the Windows host succeeded.
+
+**Root cause / lesson:** No unresolved SSH service fault was recorded. The exercise validated the service, firewall, and remote access path.
+
+---
+
+## Day 3 — Logs, Bash health-check script, and cron automation
+
+**Date:** 2026-12-01  
+**Area:** Linux logs / Bash / cron / output redirection
+
+### Symptom investigated
+The `health-check.log` file did not appear to update automatically when first checked. It was initially unclear whether the cron job was running.
+
+### Checks and commands used
+
+| Command or check | What it was used to establish |
+|---|---|
+| `systemctl status crond` | Confirmed whether the cron daemon was active and enabled. |
+| `crontab -l` | Inspected the `cloudadmin` user's scheduled jobs. |
+| `sudo journalctl -u crond --since "15 minutes ago" --no-pager` | Reviewed recent cron service journal entries. |
+| `command -v date` | Found the absolute path `/usr/bin/date` for a controlled cron test. |
+| `cat ~/CloudOps-BuildLab/logs/cron-test.log` | Verified that the temporary one-minute test job appended timestamps. |
+| `ls -l ~/CloudOps-BuildLab/scripts/system-health.sh` | Checked that the script existed and had executable permissions. |
+| `head -n 5 ~/CloudOps-BuildLab/scripts/system-health.sh` | Inspected the script's opening lines and Bash shebang. |
+| Manual script execution with `>> ... 2>&1` | Confirmed that script output could be appended to the health-check log. |
+| `tail -n 20 ~/CloudOps-BuildLab/logs/health-check.log` | Inspected recent health-check output. |
+| `sudo grep 'system-health.sh' /var/log/cron` | Found cron `CMD` records showing the scheduled health-check command being launched. |
+
+### Evidence observed
+- `crond` showed `Active: active (running)` and was enabled.
+- The temporary one-minute `/usr/bin/date` cron test wrote timestamps at successive minutes to `cron-test.log`.
+- The health-check script existed, was executable, and began with `#!/bin/bash`.
+- Running the script with output redirection populated `health-check.log`; the log contained the `HEALTH CHECK COMPLETE` marker.
+- `/var/log/cron` showed repeated `CROND ... CMD (...)` records for `system-health.sh`.
+
+### Outcome
+Cron execution of the health-check command was confirmed by the `CMD` records. The temporary one-minute test entry was then removed, leaving the five-minute health-check job.
+
+**Root cause:** The exact reason for the initial apparent lack of log updates was **not conclusively established**. The investigation proved that cron was active, the test job ran, the script worked manually with redirection, and cron launched the health-check command. Do not label this as a confirmed cron or script failure.
+
+**Key lesson:** A cron `CMD` log entry proves that cron launched the command; it does not, by itself, prove that the command completed successfully. Check the target log and any captured errors as well.
+
+---
+
+# Reusable Daily Troubleshooting Entry
+
+Copy this section for each new lab day.
+
+## Day [number] — [topic]
+
+**Date:** YYYY-MM-DD  
+**Area:** [Linux / networking / Bash / AWS / monitoring / security / other]
+
+### 1. Symptom
+What did you observe? Include the exact error message if there was one.
+
+### 2. Expected behaviour
+What should the system or command have done?
+
+### 3. Investigation
+List the checks you performed, in the order you performed them.
+
+| Command / check | Purpose | Result |
+|---|---|---|
+| `command here` | What it checks | What you observed |
+| `command here` | What it checks | What you observed |
+
+### 4. Evidence
+Record relevant log lines, service states, timestamps, screenshots, or other observations. Do not include secrets.
+
+### 5. Root cause
+- **Confirmed root cause:** [state it and cite the evidence]
+- **OR Root cause not confirmed:** [state what is known and what remains uncertain]
+
+### 6. Fix / resolution
+What change or action resolved the issue? If it is still unresolved, write **Open** and list the next diagnostic step.
+
+### 7. Verification
+What did you run after the fix to prove the expected behaviour?
+
+### 8. Lesson learned
+What did this teach you? What would you check first next time?
+
+### 9. Evidence files
+- Screenshot(s): [filenames]
+- Log(s): [filenames or paths]
+- GitHub commit: [commit message or link]
+
+---
+
+## Quick Troubleshooting Checklist
+
+- [ ] Describe the symptom before changing anything.
+- [ ] Check service status and recent logs.
+- [ ] Verify paths, permissions, ownership, and configuration.
+- [ ] Reproduce the issue safely where possible.
+- [ ] Change one thing at a time.
+- [ ] Verify the result after the change.
+- [ ] Record the evidence and distinguish confirmed facts from assumptions.
+- [ ] Commit the updated troubleshooting log to GitHub.
+
+## Day 3 – CPU Alert Logic Error and Failure Simulation
+
+### Issue 1: CPU alert incorrectly reported normal
+
+**Problem:**
+
+During CPU stress testing, the server's 1-minute load average reached 2.27, but the monitoring script incorrectly reported normal CPU load.
+
+**Investigation:**
+
+Inspected the CPU alert section of `system-health.sh`.
+
+Found a variable-name mismatch:
+
+- AWK received the variable as `cpu_load`.
+- The comparison expressions incorrectly referenced `load`.
+
+Because `load` was not assigned, AWK treated it as zero in the numeric comparison. Consequently, the script incorrectly evaluated the normal-load condition as true.
+
+**Root Cause:**
+
+Inconsistent variable names in the AWK conditions.
+
+**Correction:**
+
+Changed both comparisons to use `cpu_load` consistently:
+
+```bash
+if awk -v cpu_load="$CPU_LOAD" 'BEGIN {exit !(cpu_load >= 2.0)}'; then
+    echo "WARNING: High CPU load! $CPU_LOAD"
+elif awk -v cpu_load="$CPU_LOAD" 'BEGIN {exit !(cpu_load < 2.0)}'; then
+    echo "OK: CPU load is normal : $CPU_LOAD"
+else
+    echo "ERROR: Unable to check CPU load."
+fi
+```
+
+**Verification:**
+
+Executed the health-check script again and confirmed that it correctly reported normal CPU load when the server was under normal conditions.
+
+---
+
+### Issue 2: CPU resource pressure simulation
+
+**Objective:**
+
+Simulate high CPU usage and verify whether the monitoring script detects it.
+
+**Test Command:**
+
+```bash
+for i in 1 2 3 4; do timeout 60s bash -c 'while :; do :; done' & done
+```
+
+**Command Explanation:**
+
+- `for i in 1 2 3 4` – starts four repetitions.
+- `timeout 60s` – limits each process to 60 seconds.
+- `bash -c` – executes the supplied Bash command.
+- `while :` – creates a continuously repeating loop.
+- `do :` – executes the no-operation command repeatedly.
+- `&` – runs each process in the background.
+- `done` – closes the loop.
+
+**Observations:**
+
+- Four Bash processes consumed CPU resources.
+- CPU user activity reached approximately 95.2%.
+- 1-minute load average reached approximately 2.27 during the test.
+- The monitoring script successfully generated:
+
+```text
+WARNING: High CPU load! 2.00
+```
+
+**Recovery Verification:**
+
+The timeout mechanism automatically terminated the CPU-consuming processes after 60 seconds.
+
+After the processes stopped:
+
+- CPU load decreased.
+- The monitoring script returned to normal status.
+- Final observed 1-minute load average was 0.67.
+
+```text
+OK: CPU load is normal : 0.67
+```
+
+### Final Outcome
+
+**Status: Successfully Resolved**
+
+Successfully identified and corrected the CPU alert logic error, simulated high CPU resource pressure, verified automated warning generation, and confirmed recovery after the workload terminated.
+
+**Key Learning:**
+
+A script can execute without syntax errors but still produce incorrect results because of logical errors. Variable consistency, failure simulation, monitoring, and recovery verification are important parts of Linux system administration.
