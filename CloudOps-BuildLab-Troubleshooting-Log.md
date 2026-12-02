@@ -272,3 +272,118 @@ Successfully identified and corrected the CPU alert logic error, simulated high 
 **Key Learning:**
 
 A script can execute without syntax errors but still produce incorrect results because of logical errors. Variable consistency, failure simulation, monitoring, and recovery verification are important parts of Linux system administration.
+
+# Day 04 – Prometheus and Node Exporter Troubleshooting
+
+## Issue 1: Node Exporter systemd service file problem
+
+**Problem:** The Node Exporter service could not be enabled because the service file was initially created without the correct `.service` extension.
+
+**Investigation:** Checked the service file location and filename.
+
+**Solution:**
+
+```bash
+sudo mv /etc/systemd/system/node_exporter /etc/systemd/system/node_exporter.service
+sudo systemctl daemon-reload
+sudo systemctl enable node_exporter
+sudo systemctl start node_exporter
+```
+
+**Learning:** Systemd service unit files should use the correct `.service` filename and systemd must reload its configuration after unit-file changes.
+
+---
+
+## Issue 2: Permission denied while downloading Prometheus
+
+**Problem:** Attempted to download the Prometheus archive inside `/etc/prometheus` and received a permission-denied error.
+
+**Root Cause:** The directory was owned by the Prometheus service account, and the current user did not have write permission.
+
+**Solution:** Changed to the user's home monitoring directory and downloaded the archive there.
+
+**Learning:** Download and extract software in a directory where your administrative user has write access. Copy the required files into system directories using `sudo`.
+
+---
+
+## Issue 3: Prometheus port 9090 already in use
+
+**Problem:** Prometheus failed to start on its default port 9090.
+
+**Investigation:**
+
+```bash
+sudo ss -tulnp | grep 9090
+sudo systemctl list-sockets --all | grep 9090
+```
+
+**Root Cause:** Cockpit was already using port 9090 through its systemd socket.
+
+**Solution:** Kept Cockpit running and configured Prometheus to use port 9091.
+
+```bash
+./prometheus --config.file=prometheus.yml --web.listen-address=:9091
+```
+
+**Learning:** Before starting a service, check whether its required port is already occupied. Avoid stopping unrelated services unnecessarily.
+
+---
+
+## Issue 4: Prometheus self-monitoring target showing DOWN
+
+**Problem:** The Prometheus target initially showed DOWN on the Targets page.
+
+**Root Cause:** The self-scrape configuration still pointed to `localhost:9090`, while Prometheus was running on port 9091.
+
+**Solution:** Updated the Prometheus target in `prometheus.yml`:
+
+```yaml
+static_configs:
+  - targets: ['localhost:9091']
+```
+
+Validated the configuration:
+
+```bash
+./promtool check config prometheus.yml
+```
+
+Restarted Prometheus and verified the target again.
+
+**Result:** Prometheus and Node Exporter targets both showed UP.
+
+**Learning:** The scrape target address and port must match the actual service endpoint.
+
+---
+
+## Issue 5: Firewall access for Prometheus
+
+**Problem:** Prometheus needed to be accessible through the server's firewall on port 9091.
+
+**Solution:**
+
+```bash
+sudo firewall-cmd --add-port=9091/tcp --permanent
+sudo firewall-cmd --reload
+```
+
+**Result:** Port 9091 was permanently allowed through firewalld.
+
+**Learning:** A service can be running correctly but still be inaccessible remotely if the firewall blocks its port.
+
+---
+
+## Day 04 – Final Troubleshooting Summary
+
+During this practical, I learned how to:
+
+- Troubleshoot systemd service unit files.
+- Understand Linux directory permissions.
+- Identify port conflicts using `ss`.
+- Investigate systemd sockets.
+- Change a service's listening port.
+- Validate Prometheus configuration using Promtool.
+- Troubleshoot incorrect scrape target addresses.
+- Configure firewalld to allow monitoring traffic.
+
+**Important:** Prometheus was running manually in the foreground during this lab. Configuring it as a systemd service remains pending.
