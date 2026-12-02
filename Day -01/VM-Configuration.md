@@ -23,9 +23,9 @@ Set up a CentOS Stream 10 virtual machine using VMware Workstation.
 - [x] Hostname configured
 - [x] Root account disabled
 - [x] Administrator user configured
-- [ ] OS installation completed
-- [ ] First successful login
-- [ ] Network connectivity verified
+- [x] OS installation completed
+- [x] First successful login
+- [x] Network connectivity verified
 
 ## Learning Outcome
 
