@@ -1,22 +1,9 @@
 # CloudOps BuildLab — Daily Troubleshooting Log
 
-This file records the issues investigated during the lab, the commands used, the evidence found, and the final outcome. Keep entries factual: if the root cause is not proven, write **Root cause not confirmed** rather than guessing.
+This file records the issues investigated during the lab, the commands used, the evidence found, and the final outcome.
 
 ---
 
-## How to use this log
-
-For every lab day:
-
-1. Add a new dated section under **Daily Entries**.
-2. Record the symptom in your own words.
-3. Add the commands you actually ran and what each command helped you check.
-4. Record the evidence and the fix or final outcome.
-5. If the issue is still unresolved, write the next diagnostic step.
-
-Do not include passwords, private keys, tokens, or other secrets.
-
----
 
 # Daily Entries
 
