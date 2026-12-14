@@ -356,3 +356,33 @@ During this practical, I learned how to:
 - Grafana and Prometheus are separate services and must both be running.
 - `localhost` in a Grafana data source refers to the machine where Grafana is running.
 - Service status, listening ports, and connectivity should be checked when troubleshooting.
+
+## Day 6 — Prometheus Alerting and Alertmanager
+
+### 1. Alertmanager command not found
+**Problem:** Alertmanager was not installed initially.
+
+**Resolution:** Downloaded Alertmanager v0.35.1, extracted the archive and installed its binaries.
+
+### 2. Alertmanager systemd service missing
+**Problem:** The service unit did not initially exist.
+
+**Resolution:** Created `/etc/systemd/system/alertmanager.service`, reloaded systemd and enabled the service.
+
+### 3. Alertmanager browser access
+**Problem:** Port 9093 was not initially allowed through firewalld.
+
+**Resolution:** Added permanent TCP port 9093 and reloaded firewalld.
+
+### 4. Prometheus was not connected to Alertmanager
+**Problem:** Alertmanager target and rule file entries were commented out in `prometheus.yml`.
+
+**Resolution:** Enabled the Alertmanager target and configured `/etc/prometheus/alert_rules.yml`.
+
+### 5. CPU alert verification
+**Test:** Generated controlled CPU load using `stress-ng`.
+
+**Result:** Prometheus fired `HighCPUUsage` and Alertmanager received it. After the load ended, both systems showed no active alerts.
+
+### Learning
+A monitoring system must be tested through the full alert lifecycle, not just by checking whether its services are running.
