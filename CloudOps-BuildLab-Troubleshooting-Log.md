@@ -317,3 +317,42 @@ During this practical, I learned how to:
 - Configure firewalld to allow monitoring traffic.
 
 **Important:** Prometheus was running manually in the foreground during this lab. Configuring it as a systemd service remains pending.
+
+## Day 5 — Grafana Troubleshooting
+
+### Issue 1: Grafana was not reachable from the Windows host
+
+**Symptom:** The browser displayed a connection timeout when accessing Grafana on port `3000`.
+
+**Investigation:**
+- Checked the Grafana service status.
+- Checked the server's listening ports.
+- Ran the diagnostic script to inspect the network interface and firewall configuration.
+- Confirmed that Grafana was listening on port `3000`.
+
+**Resolution:**
+- Investigated the server IP address and firewall configuration.
+- Retested access from the Windows host.
+- Successfully opened the Grafana login page and dashboard.
+
+### Issue 2: Prometheus data source connection refused
+
+**Symptom:** Grafana reported that it could not connect to `http://localhost:9091/api/v1/query`.
+
+**Investigation:**
+- Checked whether Prometheus was listening on port `9091`.
+- Checked the Prometheus systemd service.
+- Found that the Prometheus service was not active during the failed connection test.
+
+**Resolution:**
+- Started the Prometheus service.
+- Verified that the service was active.
+- Retested the Prometheus data source in Grafana.
+- Grafana successfully queried the Prometheus API.
+
+### Lessons Learned
+
+- A running Grafana service does not guarantee that its Prometheus data source is available.
+- Grafana and Prometheus are separate services and must both be running.
+- `localhost` in a Grafana data source refers to the machine where Grafana is running.
+- Service status, listening ports, and connectivity should be checked when troubleshooting.
