@@ -386,3 +386,40 @@ During this practical, I learned how to:
 
 ### Learning
 A monitoring system must be tested through the full alert lifecycle, not just by checking whether its services are running.
+
+
+## Day 7 — Monitoring Finalization
+
+### 1. Service startup verification
+
+**Check:** Verified automatic startup configuration for Prometheus, Node Exporter, Grafana and Alertmanager.
+
+**Result:** All four services returned `enabled`.
+
+### 2. Reboot verification
+
+**Check:** Restarted the CentOS server.
+
+**Result:** All four monitoring services returned `active` after reboot.
+
+### 3. Monitoring API verification
+
+**Check:** Tested Grafana health, Prometheus readiness and Node Exporter metrics endpoints.
+
+**Result:** All endpoints responded successfully.
+
+### 4. Dashboard persistence
+
+**Check:** Opened the Grafana dashboard after reboot.
+
+**Result:** All six monitoring panels remained available.
+
+### 5. Alert rule persistence
+
+**Check:** Opened the Prometheus Alerts page after reboot.
+
+**Result:** HighCPUUsage, HighMemoryUsage and HighDiskUsage were loaded.
+
+### Learning
+
+Service availability, automatic startup, data persistence and post-reboot verification are important parts of reliable Linux server administration.
