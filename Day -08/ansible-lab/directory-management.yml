@@ -1,0 +1,21 @@
+---
+- name: Ansible Directory Management
+  hosts: linux_servers
+  become: true
+
+  tasks:
+    - name: Create application directory
+      ansible.builtin.file:
+        path: /opt/cloudops
+        state: directory
+        owner: cloudadmin
+        group: cloudadmin
+        mode: '0755'
+
+    - name: Create application file
+      ansible.builtin.file:
+        path: /opt/cloudops/app.conf
+        state: touch
+        owner: cloudadmin
+        group: cloudadmin
+        mode: '0644'

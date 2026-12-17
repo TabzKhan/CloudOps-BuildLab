@@ -423,3 +423,157 @@ A monitoring system must be tested through the full alert lifecycle, not just by
 ### Learning
 
 Service availability, automatic startup, data persistence and post-reboot verification are important parts of reliable Linux server administration.
+
+
+# Day 08 – Troubleshooting Log
+
+This file records issues, command mistakes, diagnostic steps and lessons learned during Day 08 of CloudOps-BuildLab.
+
+## 1. SELinux Command Typo
+
+**Issue:** Initially entered:
+
+```bash
+getenforce
+```
+
+incorrectly as:
+
+```bash
+getenforce
+```
+
+with a typing error in the command.
+
+**Resolution:** Re-entered the correct command:
+
+```bash
+getenforce
+```
+
+**Result:** `Enforcing`
+
+**Lesson:** Verify command spelling before troubleshooting a missing command.
+
+## 2. Ansible Inventory Validation
+
+**Task:** Validate the localhost inventory.
+
+```bash
+ansible-inventory -i inventory --list
+```
+
+**Result:** Inventory successfully identified `localhost` under the `linux_servers` group.
+
+**Lesson:** Validate inventory structure before executing playbooks.
+
+## 3. Ansible Connectivity Test
+
+**Command:**
+
+```bash
+ansible all -i inventory -m ansible.builtin.ping
+```
+
+**Result:**
+
+```text
+localhost | SUCCESS
+"ping": "pong"
+```
+
+**Lesson:** Ansible's ping module tests Ansible connectivity and Python availability. It is not the same as the network ICMP ping command.
+
+## 4. Application Directory Permission Issue
+
+**Issue:** Ansible initially encountered:
+
+```text
+Permission denied: /opt/cloudops
+```
+
+**Cause:** The playbook attempted to create an application directory under `/opt`, which requires elevated privileges.
+
+**Resolution:** Used:
+
+```yaml
+become: true
+```
+
+and executed the playbook with:
+
+```bash
+ansible-playbook -i inventory directory-management.yml -K
+```
+
+**Lesson:** Use privilege escalation when managing protected system directories.
+
+## 5. Ansible Module Execution Failure
+
+**Issue:** An Ansible playbook encountered a module execution error involving `ansible.legacy.setup`.
+
+**Diagnostic information:** The error indicated a module execution failure rather than a simple connectivity failure.
+
+**Resolution:** Re-ran the playbook with privilege escalation and verified the result. The subsequent playbook tasks completed successfully.
+
+**Lesson:** When a playbook fails, inspect the exact failed task and error message. Do not assume every Ansible failure is an SSH or connectivity issue.
+
+## 6. Ansible Idempotency Verification
+
+**Test:** Executed a playbook again after the desired configuration was already present.
+
+**Result:**
+
+```text
+changed=0
+failed=0
+```
+
+**Lesson:** Ansible is designed to maintain a desired state. Repeated execution should not make unnecessary changes.
+
+## 7. Handler Execution Verification
+
+**Task:** Demonstrated a handler that restarts Node Exporter when its associated file task changes.
+
+**Result:** Handler executed successfully, and Node Exporter returned to an active state.
+
+**Lesson:** Handlers are useful for restarting or reloading services only when a relevant configuration task reports a change.
+
+## 8. Final Service Verification
+
+**Commands:**
+
+```bash
+systemctl is-active node_exporter prometheus alertmanager grafana-server
+
+systemctl is-enabled node_exporter prometheus alertmanager grafana-server
+```
+
+**Result:** All four services were active and enabled.
+
+**Ansible recap:**
+
+```text
+ok=5
+changed=0
+unreachable=0
+failed=0
+```
+
+**Lesson:** Always verify the actual service state after automation rather than relying only on a successful playbook execution.
+
+---
+
+## Day 08 – Lessons Learned
+
+1. SSH security settings should be verified using `sshd -T`.
+2. SELinux should remain enabled and enforcing.
+3. Firewalld should expose only the required ports.
+4. Ansible inventory must be validated before automation.
+5. Privilege escalation is necessary for protected system paths.
+6. The copy and file modules manage files, directories and permissions.
+7. Handlers execute when notified by changed tasks.
+8. Idempotency helps prevent unnecessary configuration changes.
+9. Service status should be independently verified.
+
+

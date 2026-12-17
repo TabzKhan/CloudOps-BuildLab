@@ -1,0 +1,13 @@
+---
+- name: My First Ansible Playbook
+  hosts: linux_servers
+  gather_facts: true
+
+  tasks:
+    - name: Display server hostname
+      ansible.builtin.debug:
+        msg: "My server hostname is {{ ansible_hostname }}"
+
+    - name: Display operating system
+      ansible.builtin.debug:
+        msg: "My operating system is {{ ansible_distribution }}"

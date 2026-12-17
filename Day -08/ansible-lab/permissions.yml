@@ -1,0 +1,22 @@
+
+---
+- name: Ansible Permissions Management
+  hosts: linux_servers
+  become: true
+
+  tasks:
+    - name: Create application logs directory
+      ansible.builtin.file:
+        path: /opt/cloudops/logs
+        state: directory
+        owner: cloudadmin
+        group: cloudadmin
+        mode: '0750'
+
+    - name: Set configuration file permissions
+      ansible.builtin.file:
+        path: /opt/cloudops/app.conf
+        state: file
+        owner: cloudadmin
+        group: cloudadmin
+        mode: '0640'

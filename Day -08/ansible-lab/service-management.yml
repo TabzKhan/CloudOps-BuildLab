@@ -1,0 +1,30 @@
+
+---
+- name: Ansible Service Management
+  hosts: linux_servers
+  become: true
+
+  tasks:
+    - name: Ensure Node Exporter is running
+      ansible.builtin.service:
+        name: node_exporter
+        state: started
+        enabled: true
+
+    - name: Ensure Prometheus is running
+      ansible.builtin.service:
+        name: prometheus
+        state: started
+        enabled: true
+
+    - name: Ensure Alertmanager is running
+      ansible.builtin.service:
+        name: alertmanager
+        state: started
+        enabled: true
+
+    - name: Ensure Grafana is running
+      ansible.builtin.service:
+        name: grafana-server
+        state: started
+        enabled: true

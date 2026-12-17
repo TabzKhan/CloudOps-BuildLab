@@ -1,0 +1,17 @@
+
+---
+- name: Ansible File Management
+  hosts: linux_servers
+  become: true
+
+  tasks:
+    - name: Create application configuration file
+      ansible.builtin.copy:
+        dest: /opt/cloudops/app.conf
+        content: |
+          Application: CloudOps
+          Environment: Production
+          Monitoring: Enabled
+        owner: cloudadmin
+        group: cloudadmin
+        mode: '0640'
