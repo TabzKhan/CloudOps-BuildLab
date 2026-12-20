@@ -576,4 +576,89 @@ failed=0
 8. Idempotency helps prevent unnecessary configuration changes.
 9. Service status should be independently verified.
 
+# Day 9 – Troubleshooting Log
 
+## 1. Ansible YAML Syntax Error
+
+**Problem:** Ansible reported errors such as:
+
+```text
+A playbook must be a list of plays
+```
+
+**Cause:** Incorrect YAML structure and indentation in the playbook.
+
+**Resolution:**
+- Reviewed the complete YAML file.
+- Corrected the playbook structure.
+- Ensured tasks were nested under the play.
+
+**Lesson:** YAML indentation determines the structure of an Ansible playbook.
+
+## 2. Ansible Archive Module Error
+
+**Problem:** Ansible reported that it could not resolve the archive module.
+
+**Cause:** Incorrect module declaration or syntax.
+
+**Resolution:** Used the fully qualified module name:
+
+```yaml
+ansible.builtin.archive:
+```
+
+**Lesson:** Fully qualified Ansible module names help avoid module resolution problems.
+
+## 3. Sudo Password Error
+
+**Problem:**
+
+```text
+sudo: a password is required
+```
+
+**Cause:** The playbook used privilege escalation through `become: true`, but the sudo password was not supplied.
+
+**Resolution:**
+
+```bash
+ansible-playbook -i localhost, backup.yml -K
+```
+
+**Lesson:**
+- `-k` requests an SSH connection password.
+- `-K` requests a privilege escalation (sudo) password.
+
+## 4. Backup Archive Verification
+
+**Problem:** Needed to confirm that the generated backup archive was valid.
+
+**Resolution:**
+
+```bash
+tar -tzf "$latest"
+gzip -t "$latest"
+sha256sum "$latest"
+```
+
+**Result:** Archive contents were readable, gzip integrity test passed and a SHA-256 checksum was generated.
+
+## 5. Restore Verification
+
+**Problem:** Needed to confirm that restored configuration files were identical to the originals.
+
+**Resolution:** Compared SHA-256 hashes of the original and restored files.
+
+**Result:** Both pairs of hashes matched.
+
+## Key Lessons
+
+1. YAML indentation is important in Ansible.
+2. Use the correct Ansible module names.
+3. Understand the difference between SSH and sudo password options.
+4. Always verify backup archives.
+5. A backup should be tested through an actual restore.
+6. SHA-256 checksums help verify file integrity.
+7. Restore into a test directory before touching production configuration.
+
+**Final Status:** Issues resolved and backup/restore verification successful.
