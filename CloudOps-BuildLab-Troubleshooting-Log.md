@@ -662,3 +662,71 @@ sha256sum "$latest"
 7. Restore into a test directory before touching production configuration.
 
 **Final Status:** Issues resolved and backup/restore verification successful.
+
+## Day 10 – Advanced Ansible Troubleshooting Log
+
+### 1. Reserved variable name warning
+
+**Issue:** Ansible displayed a warning about using `environment` as a variable name.
+
+**Learning:** Some names have special meanings in Ansible. Reusing reserved names can cause unexpected behavior.
+
+**Lesson:** Use descriptive custom variable names, such as `app_environment`, instead of names that conflict with Ansible keywords.
+
+### 2. Conditional task skipped
+
+**Observation:** The memory condition task was skipped during playbook execution.
+
+**Reason:** The condition was not satisfied by the server's available memory.
+
+**Resolution:** No fix was required for the test. The skipped result demonstrated that Ansible conditionals were working.
+
+### 3. Ansible Vault decryption issue
+
+**Observed error:**
+
+`Attempting to decrypt but no vault secrets found`
+
+**Possible causes to investigate:**
+- The target file may not have been encrypted.
+- The wrong file may have been selected.
+- The Vault password may not match the encrypted file.
+- The file may contain plaintext rather than Ansible Vault encrypted content.
+
+**Validation commands:**
+
+```bash
+ansible-vault view vault.yml
+ansible-vault encrypt vault.yml
+ansible-playbook -i localhost, vault-demo.yml --ask-vault-pass
+```
+
+Use `ansible-vault encrypt` only when the file is not already encrypted. Do not overwrite an existing encrypted file without checking it first.
+
+### 4. Role deployment verification
+
+**Observation:** The role playbook created application configuration and log files under `/opt/cloudops/role-demo/`.
+
+**Validation command:**
+
+```bash
+ls -l /opt/cloudops/role-demo/
+```
+
+**Result:** The generated files were visible in the directory listing.
+
+### 5. General validation
+
+The demonstrated playbooks completed without failed tasks in the submitted terminal evidence.
+
+### Lessons Learned
+
+- Pay attention to Ansible warnings.
+- A skipped task is not necessarily a failure.
+- Check whether a Vault file is encrypted before attempting decryption.
+- Use roles to organize reusable automation.
+- Validate generated files after running deployment playbooks.
+
+### Day 10 Status
+
+Advanced Ansible practical exercises completed. Documentation and screenshot evidence prepared for GitHub review.
