@@ -730,3 +730,138 @@ The demonstrated playbooks completed without failed tasks in the submitted termi
 ### Day 10 Status
 
 Advanced Ansible practical exercises completed. Documentation and screenshot evidence prepared for GitHub review.
+
+# Day 11 – Troubleshooting Log
+
+## CloudOps BuildLab
+
+This document records the practical issues encountered during the multi-tier application deployment and the troubleshooting approaches used to resolve them.
+
+### Issue 1: Apache and Nginx Port Conflict
+
+**Problem:** Both web servers initially attempted to use port 80.
+
+**Cause:** Two services cannot independently bind to the same IP address and port.
+
+**Resolution:**
+- Kept Nginx on port 80.
+- Changed Apache to listen on port 8080.
+- Verified Apache configuration.
+
+Commands:
+
+```bash
+sudo httpd -t
+sudo systemctl restart httpd
+```
+
+### Issue 2: Apache ServerName Warning
+
+**Problem:** Apache displayed an AH00558 ServerName warning.
+
+**Resolution:**
+
+```bash
+echo "ServerName localhost" | sudo tee /etc/httpd/conf.d/servername.conf
+sudo systemctl restart httpd
+```
+
+### Issue 3: SELinux and Reverse Proxy Connectivity
+
+**Problem:** Web-server proxy communication required permission to establish network connections.
+
+**Resolution:**
+
+```bash
+sudo setsebool -P httpd_can_network_connect 1
+```
+
+This enabled the persistent SELinux boolean required for the proxy connection.
+
+### Issue 4: Gunicorn systemd Service Failed with 203/EXEC
+
+**Problem:** The Gunicorn systemd service failed to execute.
+
+**Observed error:**
+
+```text
+Failed at step EXEC spawning:
+Permission denied
+```
+
+**Investigation:**
+- Checked executable permissions.
+- Checked the Gunicorn executable path.
+- Inspected SELinux file-context labels.
+- Found that files under the Python virtual environment's `venv/bin` directory had restrictive `user_home_t` labels.
+
+**Resolution:**
+
+```bash
+sudo semanage fcontext -a -t bin_t '/home/cloudadmin/cloudops-python-app/venv/bin(/.*)?'
+sudo restorecon -Rv /home/cloudadmin/cloudops-python-app/venv/bin
+sudo systemctl restart cloudops-flask
+```
+
+**Result:** Gunicorn successfully started under systemd while SELinux remained enforcing.
+
+### Issue 5: Ansible Vault Syntax Check
+
+**Problem:** The encrypted Vault variables file could not be decrypted during a syntax check without supplying the Vault password.
+
+**Resolution:**
+
+```bash
+ansible-playbook --syntax-check --ask-vault-pass vault-demo.yml
+```
+
+The syntax check completed successfully after providing the Vault password.
+
+### Issue 6: Gunicorn Process Failure and Recovery
+
+**Test:** Deliberately terminated the Gunicorn service process.
+
+```bash
+sudo systemctl kill --signal=SIGKILL cloudops-flask
+```
+
+**Verification:**
+
+```bash
+sudo systemctl status cloudops-flask --no-pager
+curl -I http://127.0.0.1:5000
+```
+
+**Result:** systemd restarted Gunicorn automatically and the application returned HTTP 200 OK.
+
+### Issue 7: Browser Favicon 404
+
+**Observation:** Browser requests for `favicon.ico` returned HTTP 404.
+
+**Explanation:** The application did not have a favicon file configured. This did not affect the employee dashboard or its database connectivity.
+
+### Final Verification
+
+After rebooting the CentOS server:
+
+```bash
+sudo systemctl is-active nginx
+sudo systemctl is-active httpd
+sudo systemctl is-active mariadb
+sudo systemctl is-active cloudops-flask
+```
+
+All four services returned `active`.
+
+The services were also verified as enabled at boot.
+
+The application endpoints returned HTTP 200 OK on ports 80, 8080 and 5000.
+
+## Lessons Learned
+
+1. Two web servers cannot bind to the same IP address and port.
+2. Reverse proxies allow multiple application layers to communicate.
+3. SELinux can block execution even when ordinary Linux file permissions appear correct.
+4. systemd can automatically recover services when configured with `Restart=always`.
+5. Journal logs and web-server logs are essential troubleshooting tools.
+6. Reboot testing helps verify service persistence.
