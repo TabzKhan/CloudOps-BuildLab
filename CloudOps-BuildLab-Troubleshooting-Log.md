@@ -865,3 +865,44 @@ The application endpoints returned HTTP 200 OK on ports 80, 8080 and 5000.
 4. systemd can automatically recover services when configured with `Restart=always`.
 5. Journal logs and web-server logs are essential troubleshooting tools.
 6. Reboot testing helps verify service persistence.
+
+# Day 12 – Troubleshooting Log
+
+## 1. HAProxy Configuration Validation
+
+**Issue:** HAProxy configuration validation initially appeared to produce no output.
+
+**Diagnosis:** Checked the configuration file and its exit status.
+
+**Resolution:** `sudo haproxy -c -f /etc/haproxy/haproxy.cfg` returned exit code 0, confirming successful validation.
+
+## 2. Backend Connectivity
+
+**Verification:** Tested both backend servers using curl.
+
+**Result:** Both CentOS and Ubuntu returned HTTP 200 responses.
+
+## 3. Backend Failure Simulation
+
+**Test:** Stopped Nginx on Ubuntu.
+
+**Result:** HAProxy detected the failed backend and continued serving requests through CentOS.
+
+## 4. Backend Recovery
+
+**Resolution:** Restarted Nginx on Ubuntu.
+
+**Result:** Ubuntu became healthy again and resumed receiving requests.
+
+## 5. HAProxy Statistics Dashboard
+
+**Configuration:** Enabled the HAProxy statistics page on port 8404 with HTTP authentication.
+
+**Verification:** Accessed the dashboard through the browser and observed frontend and backend status.
+
+## Lessons Learned
+
+- Validate configurations before restarting services.
+- Use health checks to detect unavailable backends.
+- Keep management dashboards restricted to trusted networks.
+- Test both failure and recovery scenarios.
