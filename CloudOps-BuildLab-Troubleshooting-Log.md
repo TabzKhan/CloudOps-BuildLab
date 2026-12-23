@@ -906,3 +906,61 @@ The application endpoints returned HTTP 200 OK on ports 80, 8080 and 5000.
 - Use health checks to detect unavailable backends.
 - Keep management dashboards restricted to trusted networks.
 - Test both failure and recovery scenarios.
+
+
+
+# Day 13 — Troubleshooting Log
+
+## 1. HAProxy backend health monitoring
+
+**Observation:** Backend health needed to be monitored so that traffic would not be sent to an unavailable server.
+
+**Solution:** Configured HTTP health checks using `option httpchk GET /` and adjusted the check interval and failure/recovery thresholds.
+
+## 2. Ubuntu backend failure simulation
+
+**Problem simulated:** Ubuntu Nginx was stopped intentionally.
+
+**Observation:** HAProxy detected the Ubuntu backend as DOWN and continued forwarding requests to the healthy CentOS backend.
+
+**Resolution:** No manual load-balancer intervention was required.
+
+## 3. Ubuntu backend recovery
+
+**Problem:** The Ubuntu backend was unavailable after the failure simulation.
+
+**Resolution:** Restarted Nginx on Ubuntu. HAProxy detected successful health checks and marked the backend UP again.
+
+## 4. HAProxy configuration validation
+
+**Command used:**
+
+```bash
+sudo haproxy -c -V -f /etc/haproxy/haproxy.cfg
+```
+
+**Purpose:** Validated the HAProxy configuration before restarting the service.
+
+**Result:** HAProxy reported that the configuration file was valid.
+
+## 5. HAProxy service verification
+
+**Commands used:**
+
+```bash
+sudo systemctl status haproxy --no-pager
+sudo systemctl restart haproxy
+```
+
+**Purpose:** Checked and restarted the HAProxy service after configuration changes.
+
+**Result:** HAProxy was confirmed active and running.
+
+## Lessons Learned
+
+- Health checks help identify unavailable backend servers.
+- Automatic failover reduces service disruption.
+- Recovery checks allow a healthy backend to rejoin the load-balancing pool.
+- HAProxy statistics provide useful operational visibility.
+- Configuration validation should be performed before applying changes.
+
