@@ -256,3 +256,16 @@ I believe in learning through implementation, troubleshooting and continuous imp
 ⭐ If you find this project interesting, feel free to explore the repository and follow my engineering journey.
 
 **CloudOps BuildLab — Learning by Building.**
+
+## Day 14 – Final Integration
+
+- Verified Linux server resources and network connectivity.
+- Verified application services and database connectivity.
+- Verified Nginx, Apache and Gunicorn application flow.
+- Verified Prometheus, Grafana and Alertmanager health.
+- Reviewed firewall rules and restricted unnecessary exposed ports.
+- Completed the final architecture documentation.
+
+### Pending / Known Issues
+- Investigate failed mnt-vmblock.mount and mcelog.service units.
+- Cloudflare Tunnel deployment remains postponed.
