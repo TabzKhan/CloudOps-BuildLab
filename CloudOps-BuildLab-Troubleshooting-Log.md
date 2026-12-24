@@ -964,3 +964,15 @@ sudo systemctl restart haproxy
 - HAProxy statistics provide useful operational visibility.
 - Configuration validation should be performed before applying changes.
 
+## Day 14 – Final Integration
+
+- Verified Linux server resources and network connectivity.
+- Verified application services and database connectivity.
+- Verified Nginx, Apache and Gunicorn application flow.
+- Verified Prometheus, Grafana and Alertmanager health.
+- Reviewed firewall rules and restricted unnecessary exposed ports.
+- Completed the final architecture documentation.
+
+### Pending / Known Issues
+- Investigate failed mnt-vmblock.mount and mcelog.service units.
+- Cloudflare Tunnel deployment remains postponed.

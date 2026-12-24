@@ -257,15 +257,25 @@ I believe in learning through implementation, troubleshooting and continuous imp
 
 **CloudOps BuildLab — Learning by Building.**
 
-## Day 14 – Final Integration
+## Final Architecture
 
-- Verified Linux server resources and network connectivity.
-- Verified application services and database connectivity.
-- Verified Nginx, Apache and Gunicorn application flow.
-- Verified Prometheus, Grafana and Alertmanager health.
-- Reviewed firewall rules and restricted unnecessary exposed ports.
-- Completed the final architecture documentation.
+The CloudOps-BuildLab project uses a multi-server architecture.
 
-### Pending / Known Issues
-- Investigate failed mnt-vmblock.mount and mcelog.service units.
-- Cloudflare Tunnel deployment remains postponed.
+### Infrastructure
+- Linux-Server-01: Nginx, Apache, Flask, Gunicorn, MariaDB and monitoring stack.
+- Linux-Server-02: HAProxy load balancer.
+- Ubuntu Backend: Secondary application backend.
+
+### Application Flow
+Users → HAProxy → Backend Servers
+
+On Linux-Server-01:
+Nginx → Apache → Gunicorn → Flask → MariaDB
+
+### Monitoring
+- Prometheus – Metrics collection
+- Grafana – Monitoring dashboards
+- Alertmanager – Alert management
+
+### Architecture Diagram
+![CloudOps-BuildLab Architecture](C:\Users\khant\Documents\GitHub\CloudOps-BuildLab\Architechture\CloudOps-BuildLab-Architecture-Page-1.drawio.png)
